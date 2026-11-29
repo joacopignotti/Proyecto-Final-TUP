@@ -1,0 +1,957 @@
+{
+  "info": {
+    "_postman_id": "20b2108d-e64f-47bf-8a6d-ddd3db893e38",
+    "name": "Grupo 2 - Sistema de Gestión Integral para Talleres - Alumno 2 (Mateo)",
+    "description": "Carpeta correspondiente al alumno 2, Mateo Barrera: Repuestos y Presupuestos. Formato del ejemplo del profesor (una carpeta por alumno). Contiene todas las solicitudes originales, incluidas las dos adicionales agregadas por Mateo, y una limpieza de la solicitud extra. Esta es una parte de la colección grupal: incorporar las carpetas de los otros tres alumnos antes de la entrega conjunta.\n\nDescripción original de Mateo:\nPrototipo Grupo 2 / Mateo Barrera. Colección sobre Backend/src ENTIDAD PRESUPUESTO Y RESPUESTO\n\nHay que tener en cuenta que lo hice con la direccion de render [https://proyecto-final-tup.onrender.com/api/v1,](https://proyecto-final-tup.onrender.com/api/v1,)  \ntambien se puede usar, levantando el backend y usar el localhost:3000, pero tiene que estar levantado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "presupuestos y repuestos (alumno 2 - Mateo Barrera)",
+      "description": "Aporte de Mateo para incorporar a la colección general del Grupo 2.",
+      "item": [
+        {
+          "name": "01 - Repuestos (CRUD completo)",
+          "item": [
+            {
+              "name": "01 - GET listar repuestos y paginar",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"Metadatos de paginación\",()=>{pm.expect(r.meta.page).to.eql(1);pm.expect(r.meta.limit).to.eql(5);pm.expect(r.data).to.be.an(\"array\");});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos?page=1&limit=5&sortBy=id&order=asc"
+              },
+              "response": []
+            },
+            {
+              "name": "02 - GET buscar repuestos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"Listado recibido\",()=>pm.expect(r.data).to.be.an(\"array\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos?q=Pantalla&page=1&limit=10"
+              },
+              "response": []
+            },
+            {
+              "name": "03 - GET repuesto ID 1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"ID correcto\",()=>pm.expect(r.data.id).to.eql(1));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos/1"
+              },
+              "response": []
+            },
+            {
+              "name": "04 - POST crear repuesto de prueba",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"codigoRepuestoPrueba\",\"POSTMAN-\"+Date.now());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.collectionVariables.set(\"repuestoId\",String(r.data.id));\npm.test(\"ID guardado\",()=>pm.expect(r.data.id).to.be.a(\"number\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"{{codigoRepuestoPrueba}}\",\n  \"nombre\": \"Repuesto temporal de Postman\",\n  \"costo\": 25000,\n  \"stock\": 10,\n  \"activo\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/repuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "05 - GET consultar repuesto creado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos/{{repuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "06 - PATCH modificar repuesto",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"Stock modificado\",()=>pm.expect(r.data.stock).to.eql(15));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"costo\": 28000,\n  \"stock\": 15\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/repuestos/{{repuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "07 - DELETE eliminar repuesto temporal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos/{{repuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "08 - GET repuesto eliminado (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos/{{repuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "04a - POST crear repuesto adicional para borrar (agregado por Mateo)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"{{codigoRepuestoExtra}}\",\n  \"nombre\": \"Repuesto temporal de Postman\",\n  \"costo\": 25000,\n  \"stock\": 10,\n  \"activo\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/repuestos",
+                "description": "Solicitud adicional creada por Mateo y conservada de su exportación original. Se guarda un ID independiente para poder eliminar el registro temporal."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"codigoRepuestoExtra\", \"POSTMAN-EXTRA-\" + Date.now());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Creación adicional correcta\", () => pm.expect(r.success).to.eql(true));",
+                      "pm.collectionVariables.set(\"repuestoExtraId\", String(r.data.id));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "04b - DELETE repuesto adicional de prueba (limpieza)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos/{{repuestoExtraId}}",
+                "description": "Elimina el repuesto creado por la solicitud adicional 04a."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "02 - Presupuestos (CRUD + orden temporal)",
+          "item": [
+            {
+              "name": "01 - GET listar presupuestos paginados",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"Metadatos de paginación\",()=>pm.expect(r.meta.total).to.be.a(\"number\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos?page=1&limit=5&sortBy=id&order=desc"
+              },
+              "response": []
+            },
+            {
+              "name": "02 - GET filtrar presupuestos por estado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"Todos pendientes\",()=>r.data.forEach(p=>pm.expect(p.estado).to.eql(\"pendiente\")));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos?estado=pendiente&page=1&limit=10"
+              },
+              "response": []
+            },
+            {
+              "name": "03 - GET presupuesto ID 1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });\npm.test(\"ID correcto\",()=>pm.expect(r.data.id).to.eql(1));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos/1"
+              },
+              "response": []
+            },
+            {
+              "name": "04 - POST crear orden temporal (prerrequisito)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });",
+                      "pm.collectionVariables.set(\"ordenId\",String(r.data.id));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"equipoId\": 1,\n  \"tecnicoId\": 3,\n  \"estado\": \"recibido\",\n  \"fallas\": \"Orden temporal para pruebas de presupuestos\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/ordenes"
+              },
+              "response": []
+            },
+            {
+              "name": "05 - POST crear presupuesto: total calculado por servidor",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });",
+                      "pm.collectionVariables.set(\"presupuestoId\",String(r.data.id));",
+                      "pm.test(\"Total recalculado por el backend\",()=>{ const esperado = 15000 + r.data.items.reduce((s,i)=>s+i.costoUnitario*i.cantidad,0); pm.expect(r.data.total).to.eql(esperado); pm.expect(r.data.estado).to.eql(\"pendiente\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ordenId\": {{ordenId}},\n  \"manoDeObra\": 15000,\n  \"items\": [{\"repuestoId\": 1, \"cantidad\": 1, \"costoUnitario\": 1}],\n  \"total\": 1,\n  \"estado\": \"aprobado\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/presupuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "06 - GET presupuesto creado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos/{{presupuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "07 - PATCH actualizar mano de obra y estado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });",
+                      "pm.test(\"Total recalculado\",()=>{pm.expect(r.data.total).to.eql(20000 + r.data.items.reduce((s,i)=>s+i.costoUnitario*i.cantidad,0));pm.expect(r.data.estado).to.eql(\"aprobado\");});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"manoDeObra\": 20000,\n  \"estado\": \"aprobado\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/presupuestos/{{presupuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "08 - PATCH rechazar total manual",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"total\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/presupuestos/{{presupuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "09 - DELETE presupuesto temporal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos/{{presupuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "10 - GET presupuesto eliminado (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos/{{presupuestoId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "11 - DELETE orden temporal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", true); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/ordenes/{{ordenId}}"
+              },
+              "response": []
+            },
+            {
+              "name": "03a listar presupuestos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/presupuestos"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "03 - Validaciones y respuestas de error",
+          "item": [
+            {
+              "name": "01 - POST repuesto costo negativo (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"NEG-TEST\",\n  \"nombre\": \"Test inválido\",\n  \"costo\": -1,\n  \"stock\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/repuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "02 - POST repuesto stock decimal (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"DEC-TEST\",\n  \"nombre\": \"Test inválido\",\n  \"costo\": 100,\n  \"stock\": 1.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/repuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "03 - POST repuesto código duplicado (409)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"codigo\": \"pan-g32\",\n  \"nombre\": \"Duplicado\",\n  \"costo\": 100,\n  \"stock\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/repuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "04 - GET repuesto inexistente (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/repuestos/999999"
+              },
+              "response": []
+            },
+            {
+              "name": "05 - POST presupuesto orden inexistente (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ordenId\": 999999,\n  \"manoDeObra\": 1000,\n  \"items\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/presupuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "06 - POST presupuesto duplicado orden 1 (409)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ordenId\": 1,\n  \"manoDeObra\": 1000,\n  \"items\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/presupuestos"
+              },
+              "response": []
+            },
+            {
+              "name": "07 - GET presupuesto ID texto (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });\nconst r = pm.response.json();\npm.test(\"Formato de respuesta\", function () { pm.expect(r).to.have.property(\"success\", false); pm.expect(r).to.have.property(\"message\"); pm.expect(r).to.have.property(\"data\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/presupuestos/repuestos"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://proyecto-final-tup.onrender.com/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "repuestoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigoRepuestoPrueba",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "repuestoExtraId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigoRepuestoExtra",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ordenId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "presupuestoId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
