@@ -27,12 +27,15 @@ Plataforma web para administrar talleres de reparación multirubro: desde que in
 
 ## Estructura del repositorio
 
-```
+```text
 Proyecto-Final-TUP/
-├── Backend/    API REST (ver Backend/README.md)
-├── Frontend/   SPA React (ver Frontend/README.md)
-├── docs/       modelo de datos y tickets
-└── package.json  scripts de build/start para el deploy
+├── Backend/                   API REST (ver Backend/README.md)
+├── Frontend/                  SPA React (ver Frontend/README.md)
+├── docs/
+│   ├── postman/               colección de Postman exportada (.json)
+│   ├── der_sistema_taller.png diagrama entidad/relación
+│   └── modelo-de-datos.md     diccionario de datos y reparto
+└── package.json               scripts de build/start para el deploy
 ```
 
 ## Cómo levantarlo en local
@@ -75,6 +78,7 @@ Contraseña mock para todos: **`taller123`**
 | Email | Rol |
 |---|---|
 | `admin@taller.com` | Administrador |
+| `recepcion@taller.com` | Recepcionista |
 | `tecnico@taller.com` | Técnico |
 
 El menú y las rutas se filtran por rol (`Frontend/src/router/modulos.ts`).
@@ -223,18 +227,9 @@ Vitest + Testing Library. Hay ejemplos en `services/*.test.ts` y `components/ui/
 - Commits chicos y descriptivos, hechos por cada integrante en su rama. El perfil de GitHub debe tener el **nombre real**.
 - Un ticket del tablero por tarea, con el nombre del ticket en la rama o en el commit.
 
-## Entregables del prototipo
-
-- [ ] Repositorio con README (este documento + `Backend/README.md` + `Frontend/README.md`)
-- [x] `sample.env` en front y back, `.env` ignorado
-- [ ] Deploy de front y back conectados
-- [ ] Colección de Postman exportada (`docs/postman/`)
-- [ ] Diagrama entidad/relación (imagen o PDF, ver [docs/modelo-de-datos.md](docs/modelo-de-datos.md))
-- [ ] Tablero de tickets con acceso para el docente — _enlace: completar_
-- [ ] Una entidad completa por integrante (front + back)
 
 ## Documentación
 
 - [Modelo de datos y reparto](docs/modelo-de-datos.md)
-- [Tickets del tablero](docs/tickets.md)
 - [Backend](Backend/README.md) · [Frontend](Frontend/README.md)
+- [Tablero de seguimiento (Jira)](https://proyecto-final-tup.atlassian.net/jira/core/projects/PFT/board?groupBy=none&atlOrigin=eyJpIjoiZmY4Nzg4YzAzZWQ3NDBmZjhhYmFjNmZlOTNkYzE1MjQiLCJwIjoiaiJ9)

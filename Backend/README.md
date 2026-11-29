@@ -25,6 +25,13 @@ npm run dev      # http://localhost:3000
 npm run lint
 npm run build && npm start
 ```
+## Variables de entorno (`sample.env`)
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `PORT` | `3000` | Puerto donde escucha el servidor Express |
+| `NODE_ENV` | `development` | Entorno de ejecución (`development` / `production`) |
+| `CORS_ORIGIN` | *(vacío)* | Origen del frontend permitido (vacío habilita cualquiera en local) |
 
 ## Endpoints actuales
 
@@ -35,5 +42,8 @@ npm run build && npm start
 | POST | `/api/v1/auth/register` | Alta simulada, no guarda nada |
 | POST | `/api/v1/auth/recuperar-password` | Simulado, no envía mails |
 | GET, POST, PUT/PATCH, DELETE | `/api/v1/clientes`, `/equipos`, `/ordenes`, `/repuestos`, `/presupuestos` | CRUD de cada entidad (listado con `page`, `limit`, `sortBy`, `order`, `q` y filtros). Los datos viven en memoria hasta reiniciar el servidor |
+| GET | `/api/v1/seguimiento/:codigo` | Consulta pública del estado de una orden por código (sin token) |
+| GET | `/api/v1/estadisticas` | Métricas y resumen del taller para el dashboard |
+| GET, POST, PUT/PATCH, DELETE | `/api/v1/usuarios` | Gestión de usuarios del sistema (solo administrador) |
 
 Las pautas para sumar entidades y el formato de respuesta están en el [README de la raíz](../README.md).

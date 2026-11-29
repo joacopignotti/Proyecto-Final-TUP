@@ -4,19 +4,10 @@ Fuente: propuesta técnica del Grupo 2. Este documento fija los **nombres de cam
 
 > Convenciones: ids numéricos, nombres de campos en español y `camelCase`, fechas en formato ISO 8601 (`"2026-11-02T10:15:00.000Z"`). Las interfaces ya existentes (`Usuario`) se mantienen tal cual.
 
+
 ## Diagrama entidad/relación
 
-```mermaid
-erDiagram
-  USUARIO ||--o{ ORDEN : "es tecnico de"
-  CLIENTE ||--o{ EQUIPO : "trae"
-  EQUIPO ||--o{ ORDEN : "genera"
-  ORDEN ||--o{ BITACORA : "registra"
-  USUARIO ||--o{ BITACORA : "escribe"
-  ORDEN ||--o| PRESUPUESTO : "tiene"
-  PRESUPUESTO ||--o{ PRESUPUESTO_ITEM : "detalla"
-  REPUESTO ||--o{ PRESUPUESTO_ITEM : "se usa en"
-```
+Ver diagrama gráfico en [docs/der_sistema_taller.png](der_sistema_taller.png).
 
 ## Entidades
 
@@ -94,21 +85,15 @@ Búsqueda (`q`): codigo, nombre.
 
 **Ítem de presupuesto:** `id`, `presupuestoId`, `repuestoId`, `cantidad`, `costoUnitario`. Se guarda como lista `items` dentro del presupuesto.
 
-## Reparto de entidades (propuesta, a confirmar entre todos)
-
-La consigna pide al menos una entidad completa por integrante (listado paginado con búsqueda, detalle en formulario, reporte exportable y CRUD en la API).
+## Reparto de entidades 
 
 | Integrante | Entidad principal | Además |
 |---|---|---|
-| Lucía Aguero | Clientes | Seguimiento público (consulta por código, línea de tiempo, aprobar/rechazar presupuesto) |
+| Lucía Aguero | Clientes | Seguimiento público (consulta por código, línea de tiempo, aprobar/rechazar presupuesto), colección Postman y diagrama E/R |
 | Joaquín Pignotti | Equipos | Dashboard y estadísticas del Home |
 | Franco Sinigaglia | Órdenes de trabajo | Tablero por estado y bitácora |
-| Mateo Barrera | Presupuestos y repuestos | Usuarios (admin), base compartida, colección Postman y diagrama E/R |
+| Mateo Barrera | Presupuestos y repuestos | Usuarios (admin) y  base compartida |
 
 Dependencias a tener en cuenta: Equipos necesita Clientes, y Órdenes necesita Equipos y Usuarios. En el prototipo se resuelve con ids fijos en los mocks (por ejemplo, el equipo 1 pertenece al cliente 1), así nadie queda bloqueado esperando a otro.
 
-## Pendiente de acordar
 
-- [ ] Confirmar el reparto de la tabla anterior.
-- [ ] Confirmar los estados de la orden y el formato del código de seguimiento.
-- [ ] Definir el catálogo base de repuestos y tipos de equipos frecuentes (lo pide la propuesta para iniciar).
