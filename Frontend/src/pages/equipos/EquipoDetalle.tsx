@@ -36,7 +36,16 @@ export default function EquipoDetalle() {
     setGuardando(true)
     setError('')
 
-    const { id, createdAt, ...datos } = equipo
+    const { id } = equipo
+    const datos: NuevoEquipo = {
+      clienteId: equipo.clienteId,
+      tipo: equipo.tipo,
+      marca: equipo.marca,
+      modelo: equipo.modelo,
+      identificador: equipo.identificador,
+      condicion: equipo.condicion,
+      observaciones: equipo.observaciones,
+    }
 
     try {
       const actualizado = await equipoService.actualizar(id, datos)

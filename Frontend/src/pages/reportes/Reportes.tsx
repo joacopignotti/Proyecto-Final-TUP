@@ -45,7 +45,18 @@ export default function Reportes() {
   };
 
   useEffect(() => {
-    cargarEstadisticas();
+    let activo = true;
+    estadisticasService.obtenerDashboard()
+      .then((datos) => {
+        if (activo) setEstadisticas(datos);
+      })
+      .catch(() => {
+        if (activo) setError("No se pudieron cargar los reportes.");
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => { activo = false; };
   }, []);
 
   if (cargando) {

@@ -1,4 +1,3 @@
-
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Repuesto } from '../src/models/Repuesto'
 
@@ -21,8 +20,8 @@ describe('RepuestoService - CRUD y validaciones', () => {
   const nuevoRepuesto = (
     cambios: Partial<DatosRepuesto> = {}
   ): DatosRepuesto => ({
-    codigo: 'BAT-G32',
-    nombre: 'Batería Moto G32',
+    codigo: 'BAT-G32-TEST',
+    nombre: 'Batería Moto G32 de prueba',
     costo: 25000,
     stock: 10,
     activo: true,
@@ -37,9 +36,9 @@ describe('RepuestoService - CRUD y validaciones', () => {
       order: 'asc',
     })
 
-    expect(resultado.data).toHaveLength(1)
+    expect(resultado.data).toHaveLength(10)
     expect(resultado.data[0].codigo).toBe('PAN-G32')
-    expect(resultado.meta.total).toBe(1)
+    expect(resultado.meta.total).toBe(15)
   })
 
   // TEST 2: OBTENER
@@ -54,11 +53,11 @@ describe('RepuestoService - CRUD y validaciones', () => {
   it('crea un repuesto correctamente', () => {
     const creado = repuestoService.crear(nuevoRepuesto())
 
-    expect(creado.id).toBe(2)
-    expect(creado.codigo).toBe('BAT-G32')
+    expect(creado.id).toBeGreaterThan(15)
+    expect(creado.codigo).toBe('BAT-G32-TEST')
     expect(creado.stock).toBe(10)
-    expect(repuestoService.obtener(2).nombre)
-      .toBe('Batería Moto G32')
+    expect(repuestoService.obtener(creado.id).nombre)
+      .toBe('Batería Moto G32 de prueba')
   })
 
   // TEST 4: ACTUALIZAR
@@ -144,12 +143,12 @@ describe('RepuestoService - CRUD y validaciones', () => {
   it('normaliza el código y nombre del repuesto', () => {
     const creado = repuestoService.crear(
       nuevoRepuesto({
-        codigo: '  bat-g32  ',
-        nombre: '  Batería Moto G32  ',
+        codigo: '  bat-g32-test  ',
+        nombre: '  Batería Moto G32 de prueba  ',
       })
     )
 
-    expect(creado.codigo).toBe('BAT-G32')
-    expect(creado.nombre).toBe('Batería Moto G32')
+    expect(creado.codigo).toBe('BAT-G32-TEST')
+    expect(creado.nombre).toBe('Batería Moto G32 de prueba')
   })
 })

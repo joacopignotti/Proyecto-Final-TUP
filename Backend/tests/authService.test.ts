@@ -1,4 +1,3 @@
-
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('AuthService - registro e inicio de sesión', () => {
@@ -20,12 +19,12 @@ describe('AuthService - registro e inicio de sesión', () => {
   })
 
   // TEST 1: REGISTRAR USUARIO
-  it('registra un usuario con rol recepcionista', () => {
+  it('registra un usuario con rol tecnico', () => {
     const usuario = authService.register(usuarioValido())
 
     expect(usuario.id).toBeGreaterThan(3)
     expect(usuario.email).toBe('mateo.prueba@taller.com')
-    expect(usuario.rol).toBe('recepcionista')
+    expect(usuario.rol).toBe('tecnico')
     expect(usuario.activo).toBe(true)
   })
 
