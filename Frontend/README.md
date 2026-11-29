@@ -24,5 +24,10 @@ npm run lint
 npm test
 npm run build
 ```
+## Variables de entorno (`sample.env`)
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `VITE_API_URL` | `/api/v1` | URL base de la API REST |
 
 Se necesita el backend corriendo. Usuarios de prueba y convenciones en el [README de la raíz](../README.md).
