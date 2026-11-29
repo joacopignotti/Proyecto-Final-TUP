@@ -1,24 +1,7 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-export type EstadoOrden =
-  | "recibido"
-  | "en_diagnostico"
-  | "esperando_aprobacion"
-  | "en_taller"
-  | "finalizado"
-  | "entregado"
-  | "cancelada";
-
-export const ESTADOS_ORDEN: EstadoOrden[] = [
-  "recibido",
-  "en_diagnostico",
-  "esperando_aprobacion",
-  "en_taller",
-  "finalizado",
-  "entregado",
-  "cancelada",
-];
+import { ESTADOS_ORDEN, type EstadoOrden } from "../../types/orden";
 
 export interface BitacoraPublicaDTO {
   id: number;
@@ -74,31 +57,24 @@ const API_BASE = "/api/v1";
 /** Consulta pública del cliente por código de seguimiento (no requiere login). */
 export default function Seguimiento() {
   const { codigo } = useParams<{ codigo: string }>();
+  return <SeguimientoContenido key={codigo ?? ""} codigo={codigo} />;
+}
+
+function SeguimientoContenido({ codigo }: { codigo?: string }) {
   const navigate = useNavigate();
 
   const [texto, setTexto] = useState(codigo ?? "");
   const [orden, setOrden] = useState<SeguimientoPublicoDTO | null>(null);
-  const [cargando, setCargando] = useState(false);
+  const [cargando, setCargando] = useState(Boolean(codigo?.trim()));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setTexto(codigo ?? "");
-
-    if (!codigo || !codigo.trim()) {
-      setOrden(null);
-      setError(null);
-      setCargando(false);
-      return;
-    }
+    if (!codigo || !codigo.trim()) return;
 
     const controller = new AbortController();
     const codigoLimpio = codigo.trim();
 
     const consultar = async () => {
-      setCargando(true);
-      setError(null);
-      setOrden(null);
-
       try {
         const resp = await fetch(
           `${API_BASE}/seguimiento/${encodeURIComponent(codigoLimpio)}`,

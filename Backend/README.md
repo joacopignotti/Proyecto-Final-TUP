@@ -31,7 +31,7 @@ npm run build && npm start
 |---|---|---|
 | `PORT` | `3000` | Puerto donde escucha el servidor Express |
 | `NODE_ENV` | `development` | Entorno de ejecución (`development` / `production`) |
-| `CORS_ORIGIN` | *(vacío)* | Origen del frontend permitido (vacío habilita cualquiera en local) |
+| `CORS_ORIGIN` | `http://localhost:5173` (sample.env) | Origen del frontend permitido (vacío habilita cualquiera en local) |
 
 ## Endpoints actuales
 
@@ -39,7 +39,7 @@ npm run build && npm start
 |---|---|---|
 | GET | `/api/v1/health` | Estado de la API |
 | POST | `/api/v1/auth/login` | Login simulado (`{ email, password }`) |
-| POST | `/api/v1/auth/register` | Alta simulada, no guarda nada |
+| POST | `/api/v1/auth/register` | Alta simulada en memoria; no persiste tras reiniciar el servidor |
 | POST | `/api/v1/auth/recuperar-password` | Simulado, no envía mails |
 | GET, POST, PUT/PATCH, DELETE | `/api/v1/clientes`, `/equipos`, `/ordenes`, `/repuestos`, `/presupuestos` | CRUD de cada entidad (listado con `page`, `limit`, `sortBy`, `order`, `q` y filtros). Los datos viven en memoria hasta reiniciar el servidor |
 | GET | `/api/v1/seguimiento/:codigo` | Consulta pública del estado de una orden por código (sin token) |

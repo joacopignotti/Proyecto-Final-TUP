@@ -33,7 +33,17 @@ export default function OrdenDetalle() {
     setGuardando(true)
     setError('')
 
-    const { id, codigo, bitacora, ...datos } = orden
+    const { id } = orden
+    const datos: NuevaOrden = {
+      equipoId: orden.equipoId,
+      tecnicoId: orden.tecnicoId,
+      estado: orden.estado,
+      diagnostico: orden.diagnostico,
+      fallas: orden.fallas,
+      trabajoRealizado: orden.trabajoRealizado,
+      fechaIngreso: orden.fechaIngreso,
+      fechaEntrega: orden.fechaEntrega,
+    }
 
     try {
       await ordenService.actualizar(id, datos)

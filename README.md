@@ -4,7 +4,7 @@ Proyecto Final — Tecnicatura Universitaria en Programación (UTN FRBB) · **Gr
 
 Plataforma web para administrar talleres de reparación multirubro: desde que ingresa un equipo hasta que se entrega al cliente. El cliente puede consultar el estado de su reparación con un código de seguimiento, sin registrarse.
 
-> **Estado:** prototipo navegable (no funcional). La API responde con **datos mock** en memoria, sin base de datos. La estructura está pensada para reemplazar los mocks por Sequelize + MySQL/PostgreSQL sin tocar el front.
+> **Estado:** prototipo navegable con operaciones simuladas sobre **datos mock en memoria**, sin persistencia en una base de datos. Las altas, modificaciones y bajas funcionan durante la ejecución del servidor y se pierden cuando se reinicia. La estructura permite reemplazar los repositorios mock por persistencia real en una etapa posterior.
 
 ## Equipo
 
@@ -23,7 +23,7 @@ Plataforma web para administrar talleres de reparación multirubro: desde que in
 | Backend | Node.js + Express 5 + TypeScript |
 | Datos (futuro) | Sequelize + MySQL / PostgreSQL |
 | Deploy | Render (el backend sirve también el build del front) |
-| Calidad | ESLint en front y back, tests en el front |
+| Calidad | ESLint y TypeScript en front y back; tests con Vitest en ambos |
 
 ## Estructura del repositorio
 
@@ -58,7 +58,15 @@ npm run dev
 
 En desarrollo, Vite redirige `/api` al backend (`vite.config.ts`), así que no hace falta configurar CORS en local.
 
-Otros comandos (en `Backend/` y en `Frontend/`): `npm run lint` y `npm run build`. En `Frontend/` también `npm test`.
+Comprobaciones recomendadas antes de realizar un Pull Request (ejecutar por separado en `Backend/` y `Frontend/`):
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+La compilación de Vite sirve el frontend estático a través del backend cuando se ejecuta el proyecto desde la raíz para despliegue. El frontend local utiliza el proxy de Vite para llegar a la API del backend.
 
 ### Variables de entorno
 
@@ -78,29 +86,39 @@ Contraseña mock para todos: **`taller123`**
 | Email | Rol |
 |---|---|
 | `admin@taller.com` | Administrador |
-| `recepcion@taller.com` | Recepcionista |
+| `lucas@taller.com` | Técnico |
 | `tecnico@taller.com` | Técnico |
 
 El menú y las rutas se filtran por rol (`Frontend/src/router/modulos.ts`).
 
 ## Deploy
 
-- **App (front + API):** _completar con la URL de Render_
-- Render ejecuta `npm run build` y `npm start` de la raíz: se compila el front, se compila el back y Express sirve el build de Vite.
+- **Frontend (login):** https://proyecto-final-tup.onrender.com/login
+- **API REST:** https://proyecto-final-tup.onrender.com/api/v1
+- **Health check:** https://proyecto-final-tup.onrender.com/api/v1/health
+- Render ejecuta `npm run build` y `npm start` desde la raíz: se compilan frontend y backend, y Express sirve el build de Vite.
+- Ambos se publican en el mismo servidor; no es necesario instalar una base de datos para ejecutar este prototipo con mocks.
 
 ## Convenciones de la API
 
 Prefijo: `/api/v1`. **Toda** respuesta tiene la misma forma:
 
+**Éxito (HTTP 200 / 201):**
+
 ```json
-// Éxito (200 / 201)
-{ "success": true, "message": "OK", "data": { } }
+{ "success": true, "message": "OK", "data": {} }
+```
 
-// Listado paginado
-{ "success": true, "message": "OK", "data": [ ],
+**Listado paginado:**
+
+```json
+{ "success": true, "message": "OK", "data": [],
   "meta": { "page": 1, "limit": 10, "total": 42, "totalPages": 5 } }
+```
 
-// Error (4xx / 5xx)
+**Error (HTTP 4xx / 5xx):**
+
+```json
 { "success": false, "message": "Recurso no encontrado", "data": null }
 ```
 
@@ -122,7 +140,7 @@ Parámetros del listado: `page` (desde 1), `limit` (máx. 100), `sortBy` (campo)
 
 ## Cómo trabajar sobre una entidad
 
-La base compartida ya está armada: cada entidad (clientes, equipos, órdenes, repuestos y presupuestos) tiene sus archivos creados, su ruta registrada y un registro de ejemplo. Cada integrante trabaja **solo en los archivos de su entidad**.
+La base compartida ya está armada: las entidades clientes, equipos, órdenes, repuestos y presupuestos tienen sus archivos, rutas y registros mock. Cada integrante trabaja en su módulo y coordina los cambios comunes mediante Pull Requests.
 
 Capas del backend: `route → controller → service → repository (mock)`.
 
@@ -231,5 +249,7 @@ Vitest + Testing Library. Hay ejemplos en `services/*.test.ts` y `components/ui/
 ## Documentación
 
 - [Modelo de datos y reparto](docs/modelo-de-datos.md)
+- [Diagrama entidad-relación](docs/der_sistema_taller.png)
+- [Colecciones de Postman](docs/postman/) (poner link)
 - [Backend](Backend/README.md) · [Frontend](Frontend/README.md)
 - [Tablero de seguimiento (Jira)](https://proyecto-final-tup.atlassian.net/jira/core/projects/PFT/board?groupBy=none&atlOrigin=eyJpIjoiZmY4Nzg4YzAzZWQ3NDBmZjhhYmFjNmZlOTNkYzE1MjQiLCJwIjoiaiJ9)
