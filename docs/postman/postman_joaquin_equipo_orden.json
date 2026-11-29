@@ -1,0 +1,1569 @@
+{
+  "info": {
+    "_postman_id": "e92462d3-747c-4aea-ab0c-13a63637a5b3",
+    "name": "Grupo 2 - Sistema de Gestión Integral para Talleres - Alumno 3 (Joaquín)",
+    "description": "Colección vinculada a las entidades Equipo y Orden de trabajo, realizada por Joaquín Pignotti. BaseUrl apunta a Render: https://proyecto-final-tup.onrender.com/api/v1. Para pruebas locales cambiar BaseUrl a http://localhost:3000/api/v1. Los POST de prueba guardan sus IDs automáticamente en variables de colección y las solicitudes de limpieza eliminan los registros temporales. El backend utiliza mocks en memoria.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Equipo y Orden de trabajo (Alumno 3 - Joaquín Pignotti)",
+      "item": [
+        {
+          "name": "01 - Equipos (CRUD completo)",
+          "item": [
+            {
+              "name": "01 - GET listar equipos paginados",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Metadatos de paginación\", () => {",
+                      "  pm.expect(r.meta.page).to.eql(1);",
+                      "  pm.expect(r.meta.limit).to.eql(5);",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos?page=1&limit=5&sortBy=id&order=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "id"
+                    },
+                    {
+                      "key": "order",
+                      "value": "asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 - GET buscar equipos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Resultado de búsqueda\", () => {",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "  r.data.forEach(e => pm.expect(",
+                      "    [e.tipo, e.marca, e.modelo, e.identificador].join(\" \").toLowerCase()",
+                      "  ).to.include(\"motorola\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos?q=Motorola&page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Motorola"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "03 - GET filtrar equipos por tipo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Filtro por tipo\", () => {",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "  r.data.forEach(e => pm.expect(e.tipo).to.eql(\"Celular\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos?tipo=Celular&page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipo",
+                      "value": "Celular"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 - GET equipo ID 1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Equipo existente\", () => {",
+                      "  pm.expect(r.data.id).to.eql(1);",
+                      "  pm.expect(r.data).to.have.property(\"clienteId\");",
+                      "  pm.expect(r.data).to.have.property(\"marca\");",
+                      "  pm.expect(r.data).to.have.property(\"modelo\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 - POST crear equipo temporal",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"identificadorEquipoPrueba\", \"POSTMAN-EQUIPO-\" + Date.now());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Equipo creado y con ID\", () => {",
+                      "  pm.expect(r.data.id).to.be.a(\"number\");",
+                      "  pm.expect(r.data.identificador).to.include(\"POSTMAN-EQUIPO\");",
+                      "});",
+                      "pm.collectionVariables.set(\"equipoIdPrueba\", String(r.data.id));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"clienteId\": 1,\n  \"tipo\": \"Celular\",\n  \"marca\": \"Postman\",\n  \"modelo\": \"Equipo de prueba\",\n  \"identificador\": \"{{identificadorEquipoPrueba}}\",\n  \"condicion\": \"En buen estado\",\n  \"observaciones\": \"Equipo temporal creado desde Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 - GET consultar equipo creado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Es el equipo creado\", () => {",
+                      "  pm.expect(String(r.data.id)).to.eql(pm.collectionVariables.get(\"equipoIdPrueba\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/{{equipoIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "{{equipoIdPrueba}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 - PATCH modificar equipo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Equipo actualizado\", () => {",
+                      "  pm.expect(r.data.condicion).to.eql(\"Pantalla con daño leve\");",
+                      "  pm.expect(r.data.observaciones).to.eql(\"Actualizado desde Postman\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/{{equipoIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "{{equipoIdPrueba}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"condicion\": \"Pantalla con daño leve\",\n  \"observaciones\": \"Actualizado desde Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 - PUT reemplazar datos del equipo (prueba opcional)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"PUT aplicado\", () => {",
+                      "  pm.expect(r.data.modelo).to.eql(\"Equipo actualizado\");",
+                      "  pm.expect(r.data.marca).to.eql(\"Postman\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/{{equipoIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "{{equipoIdPrueba}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"clienteId\": 1,\n  \"tipo\": \"Celular\",\n  \"marca\": \"Postman\",\n  \"modelo\": \"Equipo actualizado\",\n  \"identificador\": \"POSTMAN-PUT-001\",\n  \"condicion\": \"Revisado\",\n  \"observaciones\": \"Actualización mediante PUT\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "09 - DELETE eliminar equipo temporal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Eliminación confirmada\", () => {",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/{{equipoIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "{{equipoIdPrueba}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10 - GET equipo eliminado (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Equipo inexistente\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/{{equipoIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "{{equipoIdPrueba}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "11 - POST equipo sin campos obligatorios (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Se informa campo obligatorio faltante\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.message).to.include(\"clienteId\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tipo\": \"Celular\",\n  \"marca\": \"Postman\",\n  \"modelo\": \"Sin cliente\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "12 - GET equipo con ID inválido (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"ID inválido\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/abc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "abc"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "13 - GET equipo inexistente (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"No encontrado\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "999999"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "02 - Órdenes de trabajo (CRUD completo)",
+          "item": [
+            {
+              "name": "01 - GET listar órdenes paginadas",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Metadatos de paginación\", () => {",
+                      "  pm.expect(r.meta.page).to.eql(1);",
+                      "  pm.expect(r.meta.limit).to.eql(5);",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes?page=1&limit=5&sortBy=id&order=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "id"
+                    },
+                    {
+                      "key": "order",
+                      "value": "asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 - GET buscar órdenes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Búsqueda por código\", () => {",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "  pm.expect(r.data.some(o => o.codigo === \"OT-2026-0001\")).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes?q=OT-2026-0001&page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "OT-2026-0001"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "03 - GET filtrar órdenes por estado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Todas las órdenes tienen estado recibido\", () => {",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "  r.data.forEach(o => pm.expect(o.estado).to.eql(\"recibido\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes?estado=recibido&page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ],
+                  "query": [
+                    {
+                      "key": "estado",
+                      "value": "recibido"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 - GET filtrar órdenes por equipo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Todas pertenecen al equipo 1\", () => {",
+                      "  pm.expect(r.data).to.be.an(\"array\");",
+                      "  r.data.forEach(o => pm.expect(o.equipoId).to.eql(1));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes?equipoId=1&page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ],
+                  "query": [
+                    {
+                      "key": "equipoId",
+                      "value": "1"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 - GET orden ID 1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Orden existente\", () => {",
+                      "  pm.expect(r.data.id).to.eql(1);",
+                      "  pm.expect(r.data.codigo).to.eql(\"OT-2026-0001\");",
+                      "  pm.expect(r.data).to.have.property(\"bitacora\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 - POST crear equipo temporal (prerrequisito)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"identificadorEquipoOrden\", \"POSTMAN-ORDEN-EQUIPO-\" + Date.now());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.collectionVariables.set(\"equipoOrdenId\", String(r.data.id));",
+                      "pm.test(\"Equipo de prueba creado\", () => pm.expect(r.data.id).to.be.a(\"number\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"clienteId\": 1,\n  \"tipo\": \"Celular\",\n  \"marca\": \"Postman\",\n  \"modelo\": \"Equipo para orden\",\n  \"identificador\": \"{{identificadorEquipoOrden}}\",\n  \"condicion\": \"En revisión\",\n  \"observaciones\": \"Equipo temporal para probar órdenes\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 - POST crear orden temporal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Código generado por backend\", () => {",
+                      "  pm.expect(r.data.codigo).to.be.a(\"string\");",
+                      "  pm.expect(r.data.codigo).to.match(/^OT-\\d{4}-\\d{4}$/);",
+                      "});",
+                      "pm.test(\"Valores por defecto\", () => {",
+                      "  pm.expect(r.data.estado).to.eql(\"recibido\");",
+                      "  pm.expect(r.data.tecnicoId).to.eql(null);",
+                      "  pm.expect(r.data.diagnostico).to.eql(\"\");",
+                      "  pm.expect(r.data.fechaEntrega).to.eql(null);",
+                      "  pm.expect(r.data.bitacora).to.be.an(\"array\");",
+                      "});",
+                      "pm.collectionVariables.set(\"ordenIdPrueba\", String(r.data.id));",
+                      "pm.collectionVariables.set(\"codigoOrdenPrueba\", r.data.codigo);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"equipoId\": {{equipoOrdenId}},\n  \"fallas\": \"Falla de prueba creada desde Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 - GET consultar orden creada",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Orden creada encontrada\", () => {",
+                      "  pm.expect(String(r.data.id)).to.eql(pm.collectionVariables.get(\"ordenIdPrueba\"));",
+                      "  pm.expect(r.data.codigo).to.eql(pm.collectionVariables.get(\"codigoOrdenPrueba\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/{{ordenIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "{{ordenIdPrueba}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "09 - PATCH actualizar diagnóstico y estado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Orden actualizada\", () => {",
+                      "  pm.expect(r.data.estado).to.eql(\"en_diagnostico\");",
+                      "  pm.expect(r.data.diagnostico).to.eql(\"Diagnóstico de prueba realizado desde Postman\");",
+                      "  pm.expect(r.data.tecnicoId).to.eql(3);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/{{ordenIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "{{ordenIdPrueba}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"en_diagnostico\",\n  \"diagnostico\": \"Diagnóstico de prueba realizado desde Postman\",\n  \"tecnicoId\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10 - PUT actualizar orden (prueba opcional)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"PUT aplicado\", () => {",
+                      "  pm.expect(r.data.estado).to.eql(\"en_taller\");",
+                      "  pm.expect(r.data.trabajoRealizado).to.eql(\"Reparación de prueba\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/{{ordenIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "{{ordenIdPrueba}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"equipoId\": {{equipoOrdenId}},\n  \"tecnicoId\": 3,\n  \"estado\": \"en_taller\",\n  \"diagnostico\": \"Diagnóstico confirmado\",\n  \"fallas\": \"Falla de prueba\",\n  \"trabajoRealizado\": \"Reparación de prueba\",\n  \"fechaEntrega\": null,\n  \"bitacora\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "11 - DELETE eliminar orden temporal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Eliminación confirmada\", () => pm.expect(r.data).to.eql(null));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/{{ordenIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "{{ordenIdPrueba}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "12 - GET orden eliminada (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Orden inexistente\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/{{ordenIdPrueba}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "{{ordenIdPrueba}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "13 - DELETE eliminar equipo temporal (limpieza)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Equipo temporal eliminado\", () => pm.expect(r.data).to.eql(null));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/equipos/{{equipoOrdenId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "equipos",
+                    "{{equipoOrdenId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "14 - POST orden sin equipoId (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"Se informa equipoId obligatorio\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.message).to.include(\"equipoId\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fallas\": \"Orden inválida sin equipo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "15 - GET orden con ID inválido (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"ID inválido\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/abc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "abc"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "16 - GET orden inexistente (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"Formato de respuesta\", () => {",
+                      "  pm.expect(r).to.have.property(\"success\", true);",
+                      "  pm.expect(r).to.have.property(\"message\");",
+                      "  pm.expect(r).to.have.property(\"data\");",
+                      "});",
+                      "pm.test(\"No encontrado\", () => {",
+                      "  pm.expect(r.success).to.eql(false);",
+                      "  pm.expect(r.data).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes",
+                    "999999"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Aporte de Joaquín para incorporar a la colección general del Grupo 2."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://proyecto-final-tup.onrender.com/api/v1"
+    },
+    {
+      "key": "equipoIdPrueba",
+      "value": ""
+    },
+    {
+      "key": "identificadorEquipoPrueba",
+      "value": ""
+    },
+    {
+      "key": "equipoOrdenId",
+      "value": ""
+    },
+    {
+      "key": "identificadorEquipoOrden",
+      "value": ""
+    },
+    {
+      "key": "ordenIdPrueba",
+      "value": ""
+    },
+    {
+      "key": "codigoOrdenPrueba",
+      "value": ""
+    }
+  ]
+}
