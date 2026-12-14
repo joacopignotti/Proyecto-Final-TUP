@@ -4,14 +4,19 @@ import { ListaPaginada } from '../../components/ui/ListaPaginada'
 import { repuestoService } from '../../services/repuestoService'
 import type { Repuesto } from '../../types/repuesto'
 import type { Columna } from '../../types/tabla'
+import { formatearMoneda, siNo } from '../../utils/formato'
 
+const costo = (r: Repuesto) => formatearMoneda(r.costo)
+const activo = (r: Repuesto) => siNo(r.activo)
+
+// `render` es cómo se ve en la tabla; `exportar`, cómo sale en el Excel y el PDF.
 const columnas: Columna<Repuesto>[] = [
   { clave: 'id', titulo: 'ID', ordenable: true },
   { clave: 'codigo', titulo: 'Código', ordenable: true },
   { clave: 'nombre', titulo: 'Nombre', ordenable: true },
-  { clave: 'costo', titulo: 'Costo', ordenable: true },
+  { clave: 'costo', titulo: 'Costo', ordenable: true, render: costo, exportar: costo },
   { clave: 'stock', titulo: 'Stock', ordenable: true },
-  { clave: 'activo', titulo: 'Activo' },
+  { clave: 'activo', titulo: 'Activo', render: activo, exportar: activo },
 ]
 
 export default function RepuestosLista() {
