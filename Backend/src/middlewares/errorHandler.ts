@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { DatabaseError, ForeignKeyConstraintError, UniqueConstraintError, ValidationError } from "sequelize";
 import { fail } from "../utils/apiResponse";
 import { HttpError } from "../utils/httpError";
 import { isProduction } from "../config/env";
@@ -17,6 +18,22 @@ export const errorHandler = (
 ): void => {
   if (err instanceof HttpError) {
     fail(res, err.status, err.message);
+    return;
+  }
+
+  // Errores de la base de datos que son culpa del pedido, no del servidor.
+  if (err instanceof UniqueConstraintError) {
+    fail(res, 409, "Ya existe un registro con esos datos");
+    return;
+  }
+  // 23001 = RESTRICT de Postgres (ej. borrar un repuesto usado en un presupuesto).
+  const codigoPostgres = err instanceof DatabaseError ? (err.parent as { code?: string }).code : undefined;
+  if (err instanceof ForeignKeyConstraintError || codigoPostgres === "23001") {
+    fail(res, 409, "El registro está relacionado con otros datos y no se puede modificar ni eliminar");
+    return;
+  }
+  if (err instanceof ValidationError) {
+    fail(res, 400, err.errors.map((e) => e.message).join(", ") || "Datos inválidos");
     return;
   }
 

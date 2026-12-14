@@ -4,12 +4,48 @@ import { ordenRepository } from "../repositories/ordenRepository";
 import { repuestoRepository } from "../repositories/repuestoRepository";
 import { createCrudService } from "../utils/crudService";
 import { HttpError } from "../utils/httpError";
-import { Presupuesto } from "../models/Presupuesto";
+import { Presupuesto, PresupuestoItem } from "../models/Presupuesto";
 
 const base = createCrudService(
   presupuestoRepository,
   "Presupuesto"
 );
+
+/**
+ * Al aprobar un presupuesto se descuenta del stock cada repuesto usado.
+ * Primero se valida TODO y recién después se descuenta, para no dejar
+ * el stock a medias si un ítem no alcanza.
+ */
+const descontarStock = async (items: PresupuestoItem[]): Promise<void> => {
+  const repuestos = [];
+
+  for (const item of items) {
+    const repuesto = await repuestoRepository.findById(item.repuestoId);
+    if (!repuesto) {
+      throw HttpError.notFound(`El repuesto ${item.repuestoId} no existe`);
+    }
+    if (item.cantidad > repuesto.stock) {
+      throw HttpError.badRequest(
+        `Stock insuficiente para ${repuesto.nombre}: hay ${repuesto.stock} y se necesitan ${item.cantidad}`
+      );
+    }
+    repuestos.push({ repuesto, cantidad: item.cantidad });
+  }
+
+  for (const { repuesto, cantidad } of repuestos) {
+    await repuestoRepository.update(repuesto.id, { stock: repuesto.stock - cantidad });
+  }
+};
+
+/** Si un presupuesto aprobado se rechaza, vuelve a pendiente o se elimina, el stock vuelve. */
+const devolverStock = async (items: PresupuestoItem[]): Promise<void> => {
+  for (const item of items) {
+    const repuesto = await repuestoRepository.findById(item.repuestoId);
+    if (repuesto) {
+      await repuestoRepository.update(repuesto.id, { stock: repuesto.stock + item.cantidad });
+    }
+  }
+};
 
 export const presupuestoService = {
   ...base,
@@ -204,11 +240,32 @@ export const presupuestoService = {
 
     const total = manoDeObra + totalRepuestos;
 
-    // 7. Guardar cambios
+    // 7. Mover el stock si cambia la aprobación
+    if (estado !== actual.estado) {
+      if (estado === "aprobado") {
+        await descontarStock(actual.items);
+      } else if (actual.estado === "aprobado") {
+        await devolverStock(actual.items);
+      }
+    }
+
+    // 8. Guardar cambios
     return base.actualizar(id, {
       manoDeObra,
       estado,
       total,
     });
+  },
+
+  // ELIMINAR PRESUPUESTO
+  eliminar: async (id: number): Promise<void> => {
+    const actual = await base.obtener(id);
+
+    // Si estaba aprobado, los repuestos vuelven al stock.
+    if (actual.estado === "aprobado") {
+      await devolverStock(actual.items);
+    }
+
+    await base.eliminar(id);
   },
 };

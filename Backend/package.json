@@ -8,10 +8,10 @@
     "start": "node dist/app.js",
     "lint": "eslint .",
     "test": "vitest run",
-    "db:migrate":"sequelize-cli db:migrate",
-    "db:migrate:undo":"sequelize-cli db:migrate:undo:all",
-    "db:seed":"sequelize-cli db:seed:all",
-    "db:reset":"sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all"
+    "db:migrate": "sequelize-cli db:migrate",
+    "db:migrate:undo": "sequelize-cli db:migrate:undo:all",
+    "db:seed": "sequelize-cli db:seed:all",
+    "db:reset": "sequelize-cli db:seed:undo:all && sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all"
   },
   "keywords": [],
   "author": "",

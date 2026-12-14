@@ -163,4 +163,47 @@ describe('PresupuestoService - reglas de negocio', () => {
     // El presupuesto debe conservar su total original.
     expect((await presupuestoService.obtener(1)).total).toBe(63000)
   })
+
+  describe('stock al aprobar, rechazar y eliminar', () => {
+    // El presupuesto 1 (pendiente) usa 1 unidad del repuesto 1, que tiene stock 5.
+    const stockRepuesto1 = async () => {
+      const { repuestoRepository } = await import('../src/repositories/repuestoRepository')
+      return (await repuestoRepository.findById(1))!.stock
+    }
+
+    it('descuenta el stock al aprobar', async () => {
+      await presupuestoService.actualizar(1, { estado: 'aprobado' })
+      expect(await stockRepuesto1()).toBe(4)
+    })
+
+    it('devuelve el stock si un aprobado pasa a rechazado', async () => {
+      await presupuestoService.actualizar(1, { estado: 'aprobado' })
+      await presupuestoService.actualizar(1, { estado: 'rechazado' })
+      expect(await stockRepuesto1()).toBe(5)
+    })
+
+    it('no descuenta dos veces si se guarda de nuevo como aprobado', async () => {
+      await presupuestoService.actualizar(1, { estado: 'aprobado' })
+      await presupuestoService.actualizar(1, { estado: 'aprobado', manoDeObra: 1000 })
+      expect(await stockRepuesto1()).toBe(4)
+    })
+
+    it('devuelve el stock al eliminar un presupuesto aprobado', async () => {
+      await presupuestoService.actualizar(1, { estado: 'aprobado' })
+      await presupuestoService.eliminar(1)
+      expect(await stockRepuesto1()).toBe(5)
+    })
+
+    it('no aprueba si no alcanza el stock y no toca nada', async () => {
+      const { repuestoRepository } = await import('../src/repositories/repuestoRepository')
+      await repuestoRepository.update(1, { stock: 0 })
+
+      await expect(
+        presupuestoService.actualizar(1, { estado: 'aprobado' })
+      ).rejects.toThrow('Stock insuficiente')
+
+      expect((await presupuestoService.obtener(1)).estado).toBe('pendiente')
+      expect(await stockRepuesto1()).toBe(0)
+    })
+  })
 })

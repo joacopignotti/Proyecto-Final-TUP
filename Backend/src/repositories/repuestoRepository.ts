@@ -1,10 +1,12 @@
+import { RepuestoModel } from "../db/models/RepuestoModel";
 import { repuestosMock } from "../mocks/repuestos";
 import { Repuesto } from "../models/Repuesto";
-import { createMemoryRepository } from "../utils/memoryRepository";
+import { createRepository } from "../utils/createRepository";
 
-/** Hoy: datos mock en memoria. Mañana: la misma interfaz sobre Sequelize. */
-export const repuestoRepository = createMemoryRepository<Repuesto>(
-  repuestosMock,
+/** Con DB_ENABLED=true usa la tabla `repuestos`; si no, los mocks en memoria. */
+export const repuestoRepository = createRepository<Repuesto>({
+  mock: repuestosMock,
   // Campos donde busca el parámetro ?q=
-  ["codigo", "nombre"]
-);
+  searchFields: ["codigo", "nombre"],
+  model: RepuestoModel,
+});
