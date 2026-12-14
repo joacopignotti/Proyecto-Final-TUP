@@ -36,7 +36,7 @@ describe('PresupuestoService - reglas de negocio', () => {
       '../src/repositories/ordenRepository'
     )
 
-    const original = ordenRepository.findById(1)
+    const original = await ordenRepository.findById(1)
 
     if (!original) {
       throw new Error('No existe la orden inicial del mock')
@@ -56,40 +56,36 @@ describe('PresupuestoService - reglas de negocio', () => {
     })
   }
 
-  it('rechaza una orden inexistente (404)', () => {
-    expect(() =>
-      presupuestoService.crear(
+  it('rechaza una orden inexistente (404)', async () => {
+    await expect(presupuestoService.crear(
         presupuestoValido({ ordenId: 9999 })
       )
-    ).toThrow('La orden no existe')
+    ).rejects.toThrow('La orden no existe')
   })
 
-  it('rechaza un presupuesto duplicado (409)', () => {
-    expect(() =>
-      presupuestoService.crear(
+  it('rechaza un presupuesto duplicado (409)', async () => {
+    await expect(presupuestoService.crear(
         presupuestoValido({ ordenId: 1 })
       )
-    ).toThrow('La orden ya tiene un presupuesto')
+    ).rejects.toThrow('La orden ya tiene un presupuesto')
   })
 
   it('rechaza una mano de obra negativa (400)', async () => {
     const orden = await crearOrdenDePrueba()
 
-    expect(() =>
-      presupuestoService.crear(
+    await expect(presupuestoService.crear(
         presupuestoValido({
           ordenId: orden.id,
           manoDeObra: -1000,
         })
       )
-    ).toThrow('La mano de obra debe ser un número no negativo')
+    ).rejects.toThrow('La mano de obra debe ser un número no negativo')
   })
 
   it('rechaza un repuesto inexistente (404)', async () => {
     const orden = await crearOrdenDePrueba()
 
-    expect(() =>
-      presupuestoService.crear(
+    await expect(presupuestoService.crear(
         presupuestoValido({
           ordenId: orden.id,
           items: [
@@ -102,14 +98,13 @@ describe('PresupuestoService - reglas de negocio', () => {
           ],
         })
       )
-    ).toThrow('El repuesto 9999 no existe')
+    ).rejects.toThrow('El repuesto 9999 no existe')
   })
 
   it('rechaza una cantidad superior al stock (400)', async () => {
     const orden = await crearOrdenDePrueba()
 
-    expect(() =>
-      presupuestoService.crear(
+    await expect(presupuestoService.crear(
         presupuestoValido({
           ordenId: orden.id,
           items: [
@@ -122,13 +117,13 @@ describe('PresupuestoService - reglas de negocio', () => {
           ],
         })
       )
-    ).toThrow('Stock insuficiente')
+    ).rejects.toThrow('Stock insuficiente')
   })
 
   it('calcula el total usando el costo real del repuesto', async () => {
     const orden = await crearOrdenDePrueba()
 
-    const presupuesto = presupuestoService.crear(
+    const presupuesto = await presupuestoService.crear(
       presupuestoValido({
         ordenId: orden.id,
         manoDeObra: 15000,
@@ -150,8 +145,8 @@ describe('PresupuestoService - reglas de negocio', () => {
     expect(presupuesto.estado).toBe('pendiente')
   })
 
-  it('actualiza mano de obra, estado y recalcula el total', () => {
-    const actualizado = presupuestoService.actualizar(1, {
+  it('actualiza mano de obra, estado y recalcula el total', async () => {
+    const actualizado = await presupuestoService.actualizar(1, {
       manoDeObra: 20000,
       estado: 'aprobado',
     })
@@ -161,12 +156,11 @@ describe('PresupuestoService - reglas de negocio', () => {
     expect(actualizado.total).toBe(68000)
   })
 
-  it('rechaza modificar directamente el total', () => {
-    expect(() =>
-      presupuestoService.actualizar(1, { total: 1 })
-    ).toThrow('Solo se pueden modificar manoDeObra y estado')
+  it('rechaza modificar directamente el total', async () => {
+    await expect(presupuestoService.actualizar(1, { total: 1 })
+    ).rejects.toThrow('Solo se pueden modificar manoDeObra y estado')
 
     // El presupuesto debe conservar su total original.
-    expect(presupuestoService.obtener(1).total).toBe(63000)
+    expect((await presupuestoService.obtener(1)).total).toBe(63000)
   })
 })

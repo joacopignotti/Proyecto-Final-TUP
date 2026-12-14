@@ -5,9 +5,9 @@ import { HttpError } from "../utils/httpError";
 
 const base = createCrudService(clienteRepository, "Cliente");
 
-const validarDniUnico = (dni: string, idExcluir?: number) => {
+const validarDniUnico = async (dni: string, idExcluir?: number) => {
     const dniNormalizado = dni.trim();
-    const { data } = clienteRepository.list({
+    const { data } = await clienteRepository.list({
         page: 1,
         limit: 10,
         order: "asc",
@@ -21,8 +21,8 @@ const validarDniUnico = (dni: string, idExcluir?: number) => {
 
 export const clienteService: CrudService<Cliente> = {
     ...base,
-    crear: (data) => {
-    validarDniUnico(data.dni);
+    crear: async (data) => {
+    await validarDniUnico(data.dni);
     return base.crear({
         ...data,
         nombre: data.nombre.trim(),
@@ -32,10 +32,10 @@ export const clienteService: CrudService<Cliente> = {
         email: data.email.trim(),
     });
     },
-    actualizar: (id, data) => {
-        base.obtener(id);
+    actualizar: async (id, data) => {
+        await base.obtener(id);
         if (data.dni !== undefined) {
-        validarDniUnico(data.dni, id);
+        await validarDniUnico(data.dni, id);
     }
     return base.actualizar(id, {
         ...data,

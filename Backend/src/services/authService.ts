@@ -39,12 +39,12 @@ const verificarPassword = (
   return timingSafeEqual(hashIngresado, hashOriginal);
 };
 
-const obtenerTodosLosUsuarios = (): Usuario[] =>
-  usuarioRepository.list({ page: 1, limit: 10000, order: "asc" }).data;
+const obtenerTodosLosUsuarios = async (): Promise<Usuario[]> =>
+  (await usuarioRepository.list({ page: 1, limit: 10000, order: "asc" })).data;
 
-export const login = (email: string, password: string): LoginResult => {
+export const login = async (email: string, password: string): Promise<LoginResult> => {
   const emailNormalizado = normalizarEmail(email);
-  const usuario = obtenerTodosLosUsuarios().find(
+  const usuario = (await obtenerTodosLosUsuarios()).find(
     (u) => normalizarEmail(u.email) === emailNormalizado
   );
 
@@ -75,13 +75,13 @@ export const login = (email: string, password: string): LoginResult => {
   };
 };
 
-export const register = (data: {
+export const register = async (data: {
   nombre: string;
   apellido: string;
   email: string;
   password: string;
   rol?: Rol;
-}): Usuario => {
+}): Promise<Usuario> => {
   const nombre = data.nombre.trim();
   const apellido = data.apellido.trim();
   const email = normalizarEmail(data.email);
@@ -98,7 +98,7 @@ export const register = (data: {
     );
   }
 
-  const emailDuplicado = obtenerTodosLosUsuarios().some(
+  const emailDuplicado = (await obtenerTodosLosUsuarios()).some(
     (u) => normalizarEmail(u.email) === email
   );
 
@@ -106,7 +106,7 @@ export const register = (data: {
     throw new HttpError(409, "Ya existe un usuario con ese email");
   }
 
-  const creado = usuarioRepository.create({
+  const creado = await usuarioRepository.create({
     nombre,
     apellido,
     email,
@@ -119,6 +119,6 @@ export const register = (data: {
   return creado;
 };
 
-export const recuperarPassword = (_email: string): void => {
+export const recuperarPassword = async (_email: string): Promise<void> => {
   return;
 };

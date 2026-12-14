@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import { env } from "./config/env";
+import {conectarBase} from "./db/sequelize";
 import { errorHandler, notFound } from "./middlewares/errorHandler";
 import v1Routes from "./routes/v1";
 
@@ -26,6 +27,14 @@ app.get(/.*/, (_req, res) => {
 // Siempre al final
 app.use(errorHandler);
 
-app.listen(env.port, () => {
-  console.log(`Servidor corriendo en http://localhost:${env.port}`);
-});
+// Primero la base, después el servidor: si la base no responde, no levanta.
+conectarBase()
+  .then(() => {
+    app.listen(env.port, () => {
+      console.log(`Servidor corriendo en http://localhost:${env.port}`);
+    });
+  })
+  .catch((error: unknown) => {
+    console.error("No se pudo conectar a la base de datos:", error);
+    process.exit(1);
+  });

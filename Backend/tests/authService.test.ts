@@ -19,8 +19,8 @@ describe('AuthService - registro e inicio de sesión', () => {
   })
 
   // TEST 1: REGISTRAR USUARIO
-  it('registra un usuario con rol tecnico', () => {
-    const usuario = authService.register(usuarioValido())
+  it('registra un usuario con rol tecnico', async () => {
+    const usuario = await authService.register(usuarioValido())
 
     expect(usuario.id).toBeGreaterThan(3)
     expect(usuario.email).toBe('mateo.prueba@taller.com')
@@ -29,12 +29,12 @@ describe('AuthService - registro e inicio de sesión', () => {
   })
 
   // TEST 2: LOGIN DE USUARIO REGISTRADO
-  it('permite iniciar sesión con un usuario nuevo', () => {
+  it('permite iniciar sesión con un usuario nuevo', async () => {
     const datos = usuarioValido()
 
-    const usuario = authService.register(datos)
+    const usuario = await authService.register(datos)
 
-    const resultado = authService.login(
+    const resultado = await authService.login(
       datos.email,
       datos.password
     )
@@ -45,43 +45,40 @@ describe('AuthService - registro e inicio de sesión', () => {
   })
 
   // TEST 3: EMAIL DUPLICADO
-  it('rechaza registrar dos veces el mismo email', () => {
+  it('rechaza registrar dos veces el mismo email', async () => {
     const datos = usuarioValido()
 
-    authService.register(datos)
+    await authService.register(datos)
 
-    expect(() =>
-      authService.register({
+    await expect(authService.register({
         ...datos,
         email: 'MATEO.PRUEBA@TALLER.COM',
       })
-    ).toThrow('Ya existe un usuario con ese email')
+    ).rejects.toThrow('Ya existe un usuario con ese email')
   })
 
   // TEST 4: CONTRASEÑA INCORRECTA
-  it('rechaza iniciar sesión con contraseña incorrecta', () => {
+  it('rechaza iniciar sesión con contraseña incorrecta', async () => {
     const datos = usuarioValido()
 
-    authService.register(datos)
+    await authService.register(datos)
 
-    expect(() =>
-      authService.login(datos.email, 'ClaveIncorrecta')
-    ).toThrow('Email o contraseña incorrectos')
+    await expect(authService.login(datos.email, 'ClaveIncorrecta')
+    ).rejects.toThrow('Email o contraseña incorrectos')
   })
 
   // TEST 5: CONTRASEÑA CORTA
-  it('rechaza registrar contraseñas menores a 8 caracteres', () => {
-    expect(() =>
-      authService.register({
+  it('rechaza registrar contraseñas menores a 8 caracteres', async () => {
+    await expect(authService.register({
         ...usuarioValido(),
         password: '1234',
       })
-    ).toThrow('La contraseña debe tener al menos 8 caracteres')
+    ).rejects.toThrow('La contraseña debe tener al menos 8 caracteres')
   })
 
   // TEST 6: USUARIOS ORIGINALES
-  it('mantiene el login de los usuarios del mock', () => {
-    const resultado = authService.login(
+  it('mantiene el login de los usuarios del mock', async () => {
+    const resultado = await authService.login(
       'admin@taller.com',
       'taller123'
     )
@@ -91,8 +88,8 @@ describe('AuthService - registro e inicio de sesión', () => {
   })
 
   // TEST 7: EMAIL NORMALIZADO
-  it('normaliza el email al registrar un usuario', () => {
-    const usuario = authService.register({
+  it('normaliza el email al registrar un usuario', async () => {
+    const usuario = await authService.register({
       ...usuarioValido(),
       email: '  MATEO.PRUEBA@TALLER.COM  ',
     })

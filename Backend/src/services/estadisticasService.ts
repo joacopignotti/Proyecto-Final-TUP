@@ -2,35 +2,41 @@
 import { ordenRepository } from "../repositories/ordenRepository";
 import { equipoRepository } from "../repositories/equipoRepository";
 import { presupuestoRepository } from "../repositories/presupuestoRepository";
-import { usuariosMock } from "../mocks/usuarios";
+import { usuarioRepository } from "../repositories/usuarioRepository";
 import { ESTADOS_ORDEN } from "../models/Orden";
 
 export const estadisticasService = {
-  obtenerDashboard: () => {
-    const ordenes = ordenRepository.list({
+  obtenerDashboard: async () => {
+    const ordenes = (await ordenRepository.list({
       page: 1,
       limit: Number.MAX_SAFE_INTEGER,
       order: "asc",
-    }).data;
+    })).data;
 
-    const equipos = equipoRepository.list({
+    const equipos = (await equipoRepository.list({
       page: 1,
       limit: Number.MAX_SAFE_INTEGER,
       order: "asc",
-    }).data;
+    })).data;
 
-    const presupuestos = presupuestoRepository.list({
+    const presupuestos = (await presupuestoRepository.list({
       page: 1,
       limit: Number.MAX_SAFE_INTEGER,
       order: "asc",
-    }).data;
+    })).data;
 
     const ordenesPorEstado = ESTADOS_ORDEN.map((estado) => ({
       estado,
       cantidad: ordenes.filter((orden) => orden.estado === estado).length,
     }));
 
-    const tecnicos = usuariosMock.filter(
+    const usuarios = (await usuarioRepository.list({
+      page: 1,
+      limit: Number.MAX_SAFE_INTEGER,
+      order: "asc",
+    })).data;
+
+    const tecnicos = usuarios.filter(
       (usuario) => usuario.rol === "tecnico" && usuario.activo
     );
 
@@ -95,5 +101,6 @@ export const estadisticasService = {
     };
   },
 };
+
 
 

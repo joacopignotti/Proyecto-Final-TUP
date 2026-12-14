@@ -1,9 +1,11 @@
+import { UsuarioModel } from "../db/models/UsuarioModel";
 import { usuariosMock } from "../mocks/usuarios";
 import { Usuario } from "../models/Usuario";
-import { createMemoryRepository } from "../utils/memoryRepository";
+import { createRepository } from "../utils/createRepository";
 
-/** Hoy: datos mock en memoria. Mañana: la misma interfaz sobre Sequelize. */
-export const usuarioRepository = createMemoryRepository<Usuario>(
-  usuariosMock,
-  ["nombre", "apellido", "email", "rol"]
-);
+/** Con DB_ENABLED=true usa la tabla `usuarios`; si no, los mocks en memoria. */
+export const usuarioRepository = createRepository<Usuario>({
+  mock: usuariosMock,
+  searchFields: ["nombre", "apellido", "email", "rol"],
+  model: UsuarioModel,
+});

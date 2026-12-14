@@ -3,9 +3,9 @@ import { usuarioService } from "../services/usuarioService";
 import { Rol } from "../models/Usuario";
 
 export const usuarioController = {
-  listar: (_req: Request, res: Response, next: NextFunction): void => {
+  listar: async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const usuarios = usuarioService.listar();
+      const usuarios = await usuarioService.listar();
       res.status(200).json({
         success: true,
         message: "Usuarios obtenidos correctamente",
@@ -16,10 +16,10 @@ export const usuarioController = {
     }
   },
 
-  obtenerPorId: (req: Request, res: Response, next: NextFunction): void => {
+  obtenerPorId: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = Number(req.params.id);
-      const usuario = usuarioService.obtenerPorId(id);
+      const usuario = await usuarioService.obtenerPorId(id);
       res.status(200).json({
         success: true,
         message: "Usuario obtenido correctamente",
@@ -30,9 +30,9 @@ export const usuarioController = {
     }
   },
 
-  crear: (req: Request, res: Response, next: NextFunction): void => {
+  crear: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const creado = usuarioService.crear(req.body);
+      const creado = await usuarioService.crear(req.body);
       res.status(201).json({
         success: true,
         message: "Usuario creado correctamente",
@@ -43,10 +43,10 @@ export const usuarioController = {
     }
   },
 
-  actualizar: (req: Request, res: Response, next: NextFunction): void => {
+  actualizar: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = Number(req.params.id);
-      const actualizado = usuarioService.actualizar(id, req.body);
+      const actualizado = await usuarioService.actualizar(id, req.body);
       res.status(200).json({
         success: true,
         message: "Usuario actualizado correctamente",
@@ -57,11 +57,11 @@ export const usuarioController = {
     }
   },
 
-  asignarRol: (req: Request, res: Response, next: NextFunction): void => {
+  asignarRol: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = Number(req.params.id);
       const rol = req.body?.rol as Rol;
-      const actualizado = usuarioService.asignarRol(id, rol);
+      const actualizado = await usuarioService.asignarRol(id, rol);
       res.status(200).json({
         success: true,
         message: "Rol actualizado correctamente",
@@ -72,10 +72,10 @@ export const usuarioController = {
     }
   },
 
-  eliminar: (req: Request, res: Response, next: NextFunction): void => {
+  eliminar: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = Number(req.params.id);
-      const eliminado = usuarioService.eliminar(id);
+      const eliminado = await usuarioService.eliminar(id);
       res.status(200).json({
         success: true,
         message: "Usuario eliminado correctamente",

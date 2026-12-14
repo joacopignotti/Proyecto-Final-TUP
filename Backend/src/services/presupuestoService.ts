@@ -15,13 +15,13 @@ export const presupuestoService = {
   ...base,
 
   // CREAR PRESUPUESTO
-  crear: (data: Omit<Presupuesto, "id">): Presupuesto => {
+  crear: async (data: Omit<Presupuesto, "id">): Promise<Presupuesto> => {
     // 1. Validar la orden
     if (!Number.isInteger(data.ordenId) || data.ordenId < 1) {
       throw HttpError.badRequest("La orden debe ser válida");
     }
 
-    const orden = ordenRepository.findById(data.ordenId);
+    const orden = await ordenRepository.findById(data.ordenId);
 
     if (!orden) {
       throw HttpError.notFound("La orden no existe");
@@ -34,9 +34,15 @@ export const presupuestoService = {
     }
 
     // 2. Evitar presupuestos duplicados por orden
-    const existente = presupuestoRepository
-      .list({ page: 1, limit: 10000, order: "asc" })
-      .data.some((p) => p.ordenId === data.ordenId);
+    const existente =
+      (
+        await presupuestoRepository.list({
+          page: 1,
+          limit: 1,
+          order: "asc",
+          filters: { ordenId: String(data.ordenId) },
+        })
+      ).meta.total > 0;
 
     if (existente) {
       throw new HttpError(
@@ -65,7 +71,10 @@ export const presupuestoService = {
 
     const usados = new Set<number>();
 
-    const items = data.items.map((item, indice) => {
+    const items: Presupuesto["items"] = [];
+
+    // for en vez de map: cada ítem consulta la base (await) en orden.
+    for (const [indice, item] of data.items.entries()) {
       if (
         !Number.isInteger(item.repuestoId) ||
         item.repuestoId < 1
@@ -92,7 +101,7 @@ export const presupuestoService = {
         );
       }
 
-      const repuesto = repuestoRepository.findById(
+      const repuesto = await repuestoRepository.findById(
         item.repuestoId
       );
 
@@ -114,13 +123,13 @@ export const presupuestoService = {
         );
       }
 
-      return {
+      items.push({
         id: indice + 1,
         repuestoId: repuesto.id,
         cantidad: item.cantidad,
         costoUnitario: repuesto.costo,
-      };
-    });
+      });
+    }
 
     // 5. Calcular el total en el backend
     const totalRepuestos = items.reduce(
@@ -143,12 +152,12 @@ export const presupuestoService = {
   },
 
   // ACTUALIZAR PRESUPUESTO
-  actualizar: (
+  actualizar: async (
     id: number,
     data: Partial<Omit<Presupuesto, "id">>
-  ): Presupuesto => {
+  ): Promise<Presupuesto> => {
     // 1. Obtener presupuesto existente
-    const actual = base.obtener(id);
+    const actual = await base.obtener(id);
 
     // 2. Permitir modificar solo mano de obra y estado
     const campos = Object.keys(data);
