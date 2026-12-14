@@ -11,10 +11,10 @@ const base = createCrudService(
 
 type DatosRepuesto = Omit<Repuesto, "id">;
 
-const validarRepuesto = (
+const validarRepuesto = async (
   data: DatosRepuesto,
   idActual?: number
-): DatosRepuesto => {
+): Promise<DatosRepuesto> => {
   // Validar código.
   if (
     typeof data.codigo !== "string" ||
@@ -65,13 +65,13 @@ const validarRepuesto = (
   const nombre = data.nombre.trim();
 
   // Comprobar que no exista otro repuesto con ese código.
-  const existente = repuestoRepository
-    .list({
+  const existente = (
+    await repuestoRepository.list({
       page: 1,
       limit: 10000,
       order: "asc",
     })
-    .data.find(
+  ).data.find(
       (repuesto) =>
         repuesto.codigo.trim().toUpperCase() === codigo &&
         repuesto.id !== idActual
@@ -94,17 +94,17 @@ const validarRepuesto = (
 export const repuestoService = {
   ...base,
 
-  crear: (data: DatosRepuesto): Repuesto => {
-    const datosValidados = validarRepuesto(data);
+  crear: async (data: DatosRepuesto): Promise<Repuesto> => {
+    const datosValidados = await validarRepuesto(data);
 
     return base.crear(datosValidados);
   },
 
-  actualizar: (
+  actualizar: async (
     id: number,
     data: Partial<DatosRepuesto>
-  ): Repuesto => {
-    const actual = base.obtener(id);
+  ): Promise<Repuesto> => {
+    const actual = await base.obtener(id);
 
     const datosCompletos: DatosRepuesto = {
       codigo: data.codigo ?? actual.codigo,
@@ -114,7 +114,7 @@ export const repuestoService = {
       activo: data.activo ?? actual.activo,
     };
 
-    const datosValidados = validarRepuesto(
+    const datosValidados = await validarRepuesto(
       datosCompletos,
       id
     );

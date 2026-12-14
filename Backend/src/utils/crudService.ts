@@ -5,11 +5,11 @@ import { Repository } from "./memoryRepository";
 
 /** Operaciones de negocio de una entidad. Los controllers solo hablan con esto. */
 export interface CrudService<T extends { id: number }> {
-  listar(query: ListQuery): { data: T[]; meta: PaginationMeta };
-  obtener(id: number): T;
-  crear(data: Omit<T, "id">): T;
-  actualizar(id: number, data: Partial<Omit<T, "id">>): T;
-  eliminar(id: number): void;
+  listar(query: ListQuery): Promise<{ data: T[]; meta: PaginationMeta }>;
+  obtener(id: number): Promise<T>;
+  crear(data: Omit<T, "id">): Promise<T>;
+  actualizar(id: number, data: Partial<Omit<T, "id">>): Promise<T>;
+  eliminar(id: number): Promise<void>;
 }
 
 /**
@@ -19,7 +19,7 @@ export interface CrudService<T extends { id: number }> {
  *   const base = createCrudService(clientesRepo, "Cliente");
  *   export const clienteService: CrudService<Cliente> = {
  *     ...base,
- *     crear: (data) => {
+ *     crear: async (data) => {
  *       // validar (ej. DNI duplicado) y recién después crear
  *       return base.crear(data);
  *     },
@@ -29,8 +29,8 @@ export const createCrudService = <T extends { id: number }>(
   repository: Repository<T>,
   nombre: string
 ): CrudService<T> => {
-  const buscar = (id: number): T => {
-    const item = repository.findById(id);
+  const buscar = async (id: number): Promise<T> => {
+    const item = await repository.findById(id);
     if (!item) throw HttpError.notFound(`${nombre} no encontrado`);
     return item;
   };
@@ -39,13 +39,13 @@ export const createCrudService = <T extends { id: number }>(
     listar: (query) => repository.list(query),
     obtener: buscar,
     crear: (data) => repository.create(data),
-    actualizar: (id, data) => {
-      buscar(id);
-      return repository.update(id, data) as T;
+    actualizar: async (id, data) => {
+      await buscar(id);
+      return (await repository.update(id, data)) as T;
     },
-    eliminar: (id) => {
-      buscar(id);
-      repository.remove(id);
+    eliminar: async (id) => {
+      await buscar(id);
+      await repository.remove(id);
     },
   };
 };

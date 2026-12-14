@@ -42,16 +42,17 @@ export const createCrudController = <T extends { id: number }>(
   const { nombre, plural, requeridos = [], filtros = [], porDefecto } = options;
 
   return {
-    listar: (req: Request, res: Response): void => {
-      const { data, meta } = service.listar(parseListQuery(req, filtros));
+    // Express 5 captura los errores de los handlers async y los manda a errorHandler.
+    listar: async (req: Request, res: Response): Promise<void> => {
+      const { data, meta } = await service.listar(parseListQuery(req, filtros));
       okPaginated(res, data, meta, plural);
     },
 
-    obtener: (req: Request, res: Response): void => {
-      ok(res, service.obtener(leerId(req)), nombre);
+    obtener: async (req: Request, res: Response): Promise<void> => {
+      ok(res, await service.obtener(leerId(req)), nombre);
     },
 
-    crear: (req: Request, res: Response): void => {
+    crear: async (req: Request, res: Response): Promise<void> => {
       const datos = { ...porDefecto?.(), ...leerBody(req) } as Record<string, unknown>;
       const faltantes = requeridos.filter((campo) => {
         const valor = datos[campo as string];
@@ -60,17 +61,17 @@ export const createCrudController = <T extends { id: number }>(
       if (faltantes.length > 0) {
         throw HttpError.badRequest(`Faltan campos obligatorios: ${faltantes.join(", ")}`);
       }
-      created(res, service.crear(datos as Omit<T, "id">), `Registro de ${nombre.toLowerCase()} creado (mock)`);
+      created(res, await service.crear(datos as Omit<T, "id">), `Registro de ${nombre.toLowerCase()} creado`);
     },
 
-    actualizar: (req: Request, res: Response): void => {
-      const actualizado = service.actualizar(leerId(req), leerBody(req) as Partial<Omit<T, "id">>);
-      ok(res, actualizado, `Registro de ${nombre.toLowerCase()} actualizado (mock)`);
+    actualizar: async (req: Request, res: Response): Promise<void> => {
+      const actualizado = await service.actualizar(leerId(req), leerBody(req) as Partial<Omit<T, "id">>);
+      ok(res, actualizado, `Registro de ${nombre.toLowerCase()} actualizado`);
     },
 
-    eliminar: (req: Request, res: Response): void => {
-      service.eliminar(leerId(req));
-      ok(res, null, `Registro de ${nombre.toLowerCase()} eliminado (mock)`);
+    eliminar: async (req: Request, res: Response): Promise<void> => {
+      await service.eliminar(leerId(req));
+      ok(res, null, `Registro de ${nombre.toLowerCase()} eliminado`);
     },
   };
 };

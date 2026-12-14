@@ -46,22 +46,22 @@ export interface SeguimientoPublicoDTO {
 const CODIGO_REGEX = /^[A-Za-z0-9-]{4,32}$/;
 
 export const seguimientoService = {
-  obtenerPorCodigo: (codigoRaw: string): SeguimientoPublicoDTO => {
+  obtenerPorCodigo: async (codigoRaw: string): Promise<SeguimientoPublicoDTO> => {
     const codigo = codigoRaw.trim();
 
     if (!codigo || !CODIGO_REGEX.test(codigo)) {
       throw HttpError.badRequest("El código de seguimiento no es válido");
     }
 
-    const orden = ordenRepository
-      .list({ page: 1, limit: 10000, order: "asc" })
-      .data.find((o) => o.codigo.toLowerCase() === codigo.toLowerCase());
+    const orden = (
+      await ordenRepository.list({ page: 1, limit: 10000, order: "asc" })
+    ).data.find((o) => o.codigo.toLowerCase() === codigo.toLowerCase());
 
     if (!orden) {
       throw HttpError.notFound("No se encontró una orden con ese código");
     }
 
-    const equipo = equipoRepository.findById(orden.equipoId);
+    const equipo = await equipoRepository.findById(orden.equipoId);
     const equipoDTO: EquipoPublicoDTO = equipo
       ? {
           tipo: equipo.tipo,
@@ -77,9 +77,9 @@ export const seguimientoService = {
         };
 
     const presupuesto =
-      presupuestoRepository
-        .list({ page: 1, limit: 10000, order: "asc" })
-        .data.find((p) => p.ordenId === orden.id) ?? null;
+      (
+        await presupuestoRepository.list({ page: 1, limit: 10000, order: "asc" })
+      ).data.find((p) => p.ordenId === orden.id) ?? null;
 
     const presupuestoDTO: PresupuestoPublicoDTO | null = presupuesto
       ? {
@@ -87,14 +87,16 @@ export const seguimientoService = {
           estado: presupuesto.estado,
           manoDeObra: presupuesto.manoDeObra,
           total: presupuesto.total,
-          items: presupuesto.items.map((item) => {
-            const repuesto = repuestoRepository.findById(item.repuestoId);
-            return {
-              repuesto: repuesto?.nombre ?? `Repuesto #${item.repuestoId}`,
-              cantidad: item.cantidad,
-              costoUnitario: item.costoUnitario,
-            };
-          }),
+          items: await Promise.all(
+            presupuesto.items.map(async (item) => {
+              const repuesto = await repuestoRepository.findById(item.repuestoId);
+              return {
+                repuesto: repuesto?.nombre ?? `Repuesto #${item.repuestoId}`,
+                cantidad: item.cantidad,
+                costoUnitario: item.costoUnitario,
+              };
+            })
+          ),
         }
       : null;
 

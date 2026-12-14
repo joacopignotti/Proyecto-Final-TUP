@@ -4,7 +4,7 @@ Proyecto Final — Tecnicatura Universitaria en Programación (UTN FRBB) · **Gr
 
 Plataforma web para administrar talleres de reparación multirubro: desde que ingresa un equipo hasta que se entrega al cliente. El cliente puede consultar el estado de su reparación con un código de seguimiento, sin registrarse.
 
-> **Estado:** prototipo navegable con operaciones simuladas sobre **datos mock en memoria**, sin persistencia en una base de datos. Las altas, modificaciones y bajas funcionan durante la ejecución del servidor y se pierden cuando se reinicia. La estructura permite reemplazar los repositorios mock por persistencia real en una etapa posterior.
+> **Estado:** en migración a PostgreSQL. Las entidades que ya tienen modelo Sequelize se guardan en la base; el resto sigue en memoria hasta que se migre.
 
 ## Equipo
 
@@ -21,7 +21,7 @@ Plataforma web para administrar talleres de reparación multirubro: desde que in
 |---|---|
 | Frontend | React 19 + TypeScript + Vite + React Router (tests con Vitest) |
 | Backend | Node.js + Express 5 + TypeScript |
-| Datos (futuro) | Sequelize + MySQL / PostgreSQL |
+| Datos | Sequelize + PostgreSQL (migraciones y seeders con sequelize-cli) |
 | Deploy | Render (el backend sirve también el build del front) |
 | Calidad | ESLint y TypeScript en front y back; tests con Vitest en ambos |
 
@@ -40,13 +40,18 @@ Proyecto-Final-TUP/
 
 ## Cómo levantarlo en local
 
-Requisitos: Node.js 20.19+ (o 22.12+) y npm.
+Requisitos: Node.js 20.19+ (o 22.12+), npm y PostgreSQL 14+ (o Docker).
 
 ```bash
+# 0) Base de datos (una opción con Docker; si tenés Postgres instalado, creá la base "taller")
+docker run --name taller-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=taller -p 5432:5432 -d postgres:16
+
 # 1) Backend  → http://localhost:3000
 cd Backend
-cp sample.env .env
+cp sample.env .env      # revisar DB_* según tu Postgres
 npm install
+npm run db:migrate      # crea las tablas
+npm run db:seed         # carga los datos de prueba
 npm run dev
 
 # 2) Frontend → http://localhost:5173   (en otra terminal)
@@ -77,6 +82,10 @@ Los `.env` **no se suben al repo**; cada carpeta tiene su `sample.env` para copi
 | `Backend/sample.env` | `PORT` | Puerto de la API (3000) |
 | | `NODE_ENV` | `development` / `production` |
 | | `CORS_ORIGIN` | Origen del front permitido. Vacío = cualquiera (solo desarrollo) |
+| | `DB_ENABLED` | `true` = usa PostgreSQL; `false` = datos en memoria (sin base) |
+| | `DATABASE_URL` | URL completa de la base (Render). Si está vacía se usan las `DB_*` |
+| | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión a PostgreSQL |
+| | `DB_SSL` | `true` en Render, `false` en local |
 | `Frontend/sample.env` | `VITE_API_URL` | Base de la API (`/api/v1`) |
 
 ## Usuarios de prueba
@@ -146,7 +155,14 @@ Capas del backend: `route → controller → service → repository (mock)`.
 
 - Los **controllers** leen la request y responden. No tocan los datos.
 - Los **services** tienen la lógica de negocio y usan el repositorio.
-- Los **repositories** acceden a los datos: hoy un array en memoria (`utils/memoryRepository.ts`), mañana Sequelize con la misma interfaz. Los cambios (alta, modificación, baja) viven mientras el servidor esté levantado.
+- Los **repositories** acceden a los datos con `utils/createRepository.ts`: si `DB_ENABLED=true` y la entidad tiene modelo Sequelize (`src/db/models/`), usan PostgreSQL; si no, un array en memoria (así funcionan los tests). Todos los métodos son `async`.
+
+### Pasar una entidad a la base
+
+1. Migración en `Backend/db/migrations/` (copiar `...-crear-usuarios.js`) y seeder en `Backend/db/seeders/` con los datos de `mocks/`.
+2. Modelo en `Backend/src/db/models/` (copiar `UsuarioModel.ts`), con los mismos campos que la migración.
+3. En el repositorio de la entidad, pasarle `model: MiModelo` a `createRepository`.
+4. `npm run db:migrate && npm run db:seed` y probar con Postman.
 
 ### Backend (ejemplo con `Cliente`)
 

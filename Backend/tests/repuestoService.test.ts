@@ -29,8 +29,8 @@ describe('RepuestoService - CRUD y validaciones', () => {
   })
 
   // TEST 1: LISTAR
-  it('lista los repuestos existentes', () => {
-    const resultado = repuestoService.listar({
+  it('lista los repuestos existentes', async () => {
+    const resultado = await repuestoService.listar({
       page: 1,
       limit: 10,
       order: 'asc',
@@ -42,27 +42,27 @@ describe('RepuestoService - CRUD y validaciones', () => {
   })
 
   // TEST 2: OBTENER
-  it('obtiene un repuesto por su ID', () => {
-    const repuesto = repuestoService.obtener(1)
+  it('obtiene un repuesto por su ID', async () => {
+    const repuesto = await repuestoService.obtener(1)
 
     expect(repuesto.nombre).toBe('Pantalla Moto G32')
     expect(repuesto.costo).toBe(48000)
   })
 
   // TEST 3: CREAR
-  it('crea un repuesto correctamente', () => {
-    const creado = repuestoService.crear(nuevoRepuesto())
+  it('crea un repuesto correctamente', async () => {
+    const creado = await repuestoService.crear(nuevoRepuesto())
 
     expect(creado.id).toBeGreaterThan(15)
     expect(creado.codigo).toBe('BAT-G32-TEST')
     expect(creado.stock).toBe(10)
-    expect(repuestoService.obtener(creado.id).nombre)
+    expect((await repuestoService.obtener(creado.id)).nombre)
       .toBe('Batería Moto G32 de prueba')
   })
 
   // TEST 4: ACTUALIZAR
-  it('actualiza el costo y el stock', () => {
-    const actualizado = repuestoService.actualizar(1, {
+  it('actualiza el costo y el stock', async () => {
+    const actualizado = await repuestoService.actualizar(1, {
       costo: 50000,
       stock: 8,
     })
@@ -72,76 +72,70 @@ describe('RepuestoService - CRUD y validaciones', () => {
   })
 
   // TEST 5: ELIMINAR
-  it('elimina un repuesto existente', () => {
-    repuestoService.eliminar(1)
+  it('elimina un repuesto existente', async () => {
+    await repuestoService.eliminar(1)
 
-    expect(() => repuestoService.obtener(1))
-      .toThrow('Repuesto no encontrado')
+    await expect(repuestoService.obtener(1))
+      .rejects.toThrow('Repuesto no encontrado')
   })
 
   // TEST 6: NO ENCONTRADO
-  it('rechaza consultar un repuesto inexistente', () => {
-    expect(() => repuestoService.obtener(9999))
-      .toThrow('Repuesto no encontrado')
+  it('rechaza consultar un repuesto inexistente', async () => {
+    await expect(repuestoService.obtener(9999))
+      .rejects.toThrow('Repuesto no encontrado')
   })
 
   // TEST 7: CÓDIGO DUPLICADO
-  it('rechaza códigos duplicados', () => {
-    expect(() =>
-      repuestoService.crear(
+  it('rechaza códigos duplicados', async () => {
+    await expect(repuestoService.crear(
         nuevoRepuesto({ codigo: 'pan-g32' })
       )
-    ).toThrow('Ya existe un repuesto con ese código')
+    ).rejects.toThrow('Ya existe un repuesto con ese código')
   })
 
   // TEST 8: COSTO NEGATIVO
-  it('rechaza costos negativos', () => {
-    expect(() =>
-      repuestoService.crear(
+  it('rechaza costos negativos', async () => {
+    await expect(repuestoService.crear(
         nuevoRepuesto({ costo: -500 })
       )
-    ).toThrow('El costo debe ser un número no negativo')
+    ).rejects.toThrow('El costo debe ser un número no negativo')
   })
 
   // TEST 9: STOCK NEGATIVO
-  it('rechaza stock negativo', () => {
-    expect(() =>
-      repuestoService.crear(
+  it('rechaza stock negativo', async () => {
+    await expect(repuestoService.crear(
         nuevoRepuesto({ stock: -1 })
       )
-    ).toThrow('El stock debe ser un entero no negativo')
+    ).rejects.toThrow('El stock debe ser un entero no negativo')
   })
 
   // TEST 10: STOCK DECIMAL
-  it('rechaza stock con decimales', () => {
-    expect(() =>
-      repuestoService.crear(
+  it('rechaza stock con decimales', async () => {
+    await expect(repuestoService.crear(
         nuevoRepuesto({ stock: 2.5 })
       )
-    ).toThrow('El stock debe ser un entero no negativo')
+    ).rejects.toThrow('El stock debe ser un entero no negativo')
   })
 
   // TEST 11: NOMBRE VACÍO
-  it('rechaza nombres vacíos', () => {
-    expect(() =>
-      repuestoService.crear(
+  it('rechaza nombres vacíos', async () => {
+    await expect(repuestoService.crear(
         nuevoRepuesto({ nombre: '   ' })
       )
-    ).toThrow('El nombre es obligatorio')
+    ).rejects.toThrow('El nombre es obligatorio')
   })
 
   // TEST 12: VALIDAR ACTUALIZACIÓN
-  it('rechaza actualizar con costo negativo', () => {
-    expect(() =>
-      repuestoService.actualizar(1, { costo: -1000 })
-    ).toThrow('El costo debe ser un número no negativo')
+  it('rechaza actualizar con costo negativo', async () => {
+    await expect(repuestoService.actualizar(1, { costo: -1000 })
+    ).rejects.toThrow('El costo debe ser un número no negativo')
 
-    expect(repuestoService.obtener(1).costo).toBe(48000)
+    expect((await repuestoService.obtener(1)).costo).toBe(48000)
   })
 
   // TEST 13: NORMALIZAR CÓDIGO
-  it('normaliza el código y nombre del repuesto', () => {
-    const creado = repuestoService.crear(
+  it('normaliza el código y nombre del repuesto', async () => {
+    const creado = await repuestoService.crear(
       nuevoRepuesto({
         codigo: '  bat-g32-test  ',
         nombre: '  Batería Moto G32 de prueba  ',

@@ -32,20 +32,22 @@ function validarRol(rol: Rol): void {
   }
 }
 
-function obtenerTodos(): Usuario[] {
-  return usuarioRepository.list({
-    page: 1,
-    limit: 10000,
-    order: "asc",
-  }).data;
+async function obtenerTodos(): Promise<Usuario[]> {
+  return (
+    await usuarioRepository.list({
+      page: 1,
+      limit: 10000,
+      order: "asc",
+    })
+  ).data;
 }
 
-function verificarNoEsUltimoAdmin(usuario: Usuario): void {
+async function verificarNoEsUltimoAdmin(usuario: Usuario): Promise<void> {
   if (usuario.rol !== "administrador" || !usuario.activo) {
     return;
   }
 
-  const adminsActivos = obtenerTodos().filter(
+  const adminsActivos = (await obtenerTodos()).filter(
     (u) => u.rol === "administrador" && u.activo
   ).length;
 
@@ -57,20 +59,20 @@ function verificarNoEsUltimoAdmin(usuario: Usuario): void {
 }
 
 export const usuarioService = {
-  listar: (): Usuario[] => {
+  listar: (): Promise<Usuario[]> => {
     return obtenerTodos();
   },
 
-  obtenerPorId: (id: number): Usuario => {
+  obtenerPorId: async (id: number): Promise<Usuario> => {
     validarId(id);
-    const usuario = usuarioRepository.findById(id);
+    const usuario = await usuarioRepository.findById(id);
     if (!usuario) {
       throw HttpError.notFound("El usuario no existe");
     }
     return usuario;
   },
 
-  crear: (datos: CrearUsuarioInput): Usuario => {
+  crear: async (datos: CrearUsuarioInput): Promise<Usuario> => {
     const nombre = datos.nombre?.trim();
     const apellido = datos.apellido?.trim();
     const email = datos.email?.trim().toLowerCase();
@@ -82,7 +84,7 @@ export const usuarioService = {
 
     validarRol(rol);
 
-    const emailDuplicado = obtenerTodos().some(
+    const emailDuplicado = (await obtenerTodos()).some(
       (u) => u.email.toLowerCase() === email
     );
     if (emailDuplicado) {
@@ -98,8 +100,8 @@ export const usuarioService = {
     });
   },
 
-  actualizar: (id: number, cambios: ActualizarUsuarioInput): Usuario => {
-    const existente = usuarioService.obtenerPorId(id);
+  actualizar: async (id: number, cambios: ActualizarUsuarioInput): Promise<Usuario> => {
+    const existente = await usuarioService.obtenerPorId(id);
 
     if (cambios.rol !== undefined) {
       validarRol(cambios.rol);
@@ -110,7 +112,7 @@ export const usuarioService = {
       cambios.activo === false;
 
     if (pierdeAdmin) {
-      verificarNoEsUltimoAdmin(existente);
+      await verificarNoEsUltimoAdmin(existente);
     }
 
     const payload: ActualizarUsuarioInput = {};
@@ -136,7 +138,7 @@ export const usuarioService = {
       if (!email) {
         throw HttpError.badRequest("El email no puede estar vacío");
       }
-      const emailDuplicado = obtenerTodos().some(
+      const emailDuplicado = (await obtenerTodos()).some(
         (u) => u.id !== id && u.email.toLowerCase() === email
       );
       if (emailDuplicado) {
@@ -153,7 +155,7 @@ export const usuarioService = {
       payload.activo = cambios.activo;
     }
 
-    const actualizado = usuarioRepository.update(id, payload);
+    const actualizado = await usuarioRepository.update(id, payload);
     if (!actualizado) {
       throw HttpError.notFound("El usuario no existe");
     }
@@ -161,20 +163,20 @@ export const usuarioService = {
     return actualizado;
   },
 
-  asignarRol: (id: number, rol: Rol): Usuario => {
+  asignarRol: async (id: number, rol: Rol): Promise<Usuario> => {
     validarId(id);
     validarRol(rol);
 
-    const existente = usuarioRepository.findById(id);
+    const existente = await usuarioRepository.findById(id);
     if (!existente) {
       throw HttpError.notFound("El usuario no existe");
     }
 
     if (existente.rol === "administrador" && rol !== "administrador") {
-      verificarNoEsUltimoAdmin(existente);
+      await verificarNoEsUltimoAdmin(existente);
     }
 
-    const actualizado = usuarioRepository.update(id, { rol });
+    const actualizado = await usuarioRepository.update(id, { rol });
     if (!actualizado) {
       throw HttpError.notFound("El usuario no existe");
     }
@@ -182,11 +184,11 @@ export const usuarioService = {
     return actualizado;
   },
 
-  eliminar: (id: number): Usuario => {
-    const existente = usuarioService.obtenerPorId(id);
-    verificarNoEsUltimoAdmin(existente);
+  eliminar: async (id: number): Promise<Usuario> => {
+    const existente = await usuarioService.obtenerPorId(id);
+    await verificarNoEsUltimoAdmin(existente);
 
-    const eliminado = usuarioRepository.remove(id);
+    const eliminado = await usuarioRepository.remove(id);
     if (!eliminado) {
       throw HttpError.notFound("El usuario no existe");
     }
