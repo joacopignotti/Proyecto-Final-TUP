@@ -332,6 +332,22 @@ code {
   margin-left: auto;
 }
 
+/* Exportar: selector "lo filtrado / todo" + botones Excel y PDF */
+.exportar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.exportar__alcance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
 .buscador {
   display: flex;
   flex-direction: column;
