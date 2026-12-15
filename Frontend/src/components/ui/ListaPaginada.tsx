@@ -16,7 +16,7 @@ interface Props<T extends { id: number }> extends OpcionesLista {
   placeholderBusqueda?: string
   /** Se llama al hacer clic en una fila (ej. navegar al detalle). */
   onFilaClick?: (fila: T) => void
-  /** Si se indica, aparece el botón "Exportar a Excel" con este nombre de archivo. */
+  /** Si se indica, aparecen los botones para exportar a Excel y PDF con este nombre de archivo. */
   nombreReporte?: string
   /** Botones propios del módulo (ej. "Nuevo cliente"). */
   acciones?: ReactNode

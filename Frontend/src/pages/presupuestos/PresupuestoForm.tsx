@@ -190,7 +190,7 @@ export default function PresupuestoForm() {
             type="number"
             min="0"
             step="0.01"
-            value={manoDeObra}
+            value={Number.isNaN(manoDeObra) ? '' : manoDeObra}
             onChange={(e) => setManoDeObra(e.target.valueAsNumber)}
             required
           />
@@ -224,7 +224,7 @@ export default function PresupuestoForm() {
                 type="number"
                 min="1"
                 step="1"
-                value={item.cantidad}
+                value={Number.isNaN(item.cantidad) ? '' : item.cantidad}
                 onChange={(e) =>
                   actualizarItem(indice, 'cantidad', e.target.valueAsNumber)
                 }
